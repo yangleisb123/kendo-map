@@ -70,3 +70,6 @@ npx wrangler pages deploy . --project-name=kendo-map
 
 剑道馆信息整理自公开渠道，可能存在滞后或误差（电话/地址以道场实际为准）。
 本页面为爱好者整理的非商业项目，联系方式仅用于方便爱好者找到道场。
+
+## 更新日志
+- 2026-12-10: 接入 Cloudflare Pages Git 自动部署（生产分支 master），以后 push 即自动上线
