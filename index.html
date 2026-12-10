@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中国剑道地图 · KENDO MAP OF CHINA</title>
+<meta name="description" content="中国剑道馆地图：全国剑道道场分布、省市下钻、道场简介、地址与联系方式。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b14'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%2322d3ee'%3E%E5%89%A3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 粒子背景 -->
+<canvas id="bg-particles"></canvas>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#fbbf24"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="44" height="44" rx="10" fill="none" stroke="url(#g1)" stroke-width="2"/>
+      <path d="M14 34 L34 14" stroke="url(#g1)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M30 12 L36 12 L36 18" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="14" cy="34" r="3.2" fill="#fbbf24"/>
+    </svg>
+    <div class="brand-text">
+      <h1 class="title"><span class="title-cn">中国剑道地图</span><span class="title-en">KENDO MAP OF CHINA</span></h1>
+      <p class="subtitle">一剣一心 · 全国剑道道场分布图</p>
+    </div>
+  </div>
+  <div class="stats" id="stats">
+    <div class="stat"><b class="stat-num" data-target="0" id="stat-dojos">0</b><span>收录道馆</span></div>
+    <div class="stat"><b class="stat-num" id="stat-provinces">0</b><span>覆盖省份</span></div>
+    <div class="stat"><b class="stat-num" id="stat-cities">0</b><span>覆盖城市</span></div>
+    <button class="btn-submit" id="btn-submit" title="提交新道馆信息">＋ 提交道馆</button>
+  </div>
+</header>
+
+<!-- 主体 -->
+<main class="layout">
+  <!-- 侧栏 -->
+  <aside class="sidebar glass">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="search" type="text" placeholder="搜索道馆 / 城市 / 省份…" autocomplete="off">
+    </div>
+    <nav class="breadcrumb" id="breadcrumb">
+      <span class="crumb crumb-root">全国</span>
+    </nav>
+    <div class="list-head" id="list-head">省份列表</div>
+    <div class="dojo-list" id="dojo-list"><!-- JS 渲染 --></div>
+  </aside>
+
+  <!-- 地图 -->
+  <section class="map-wrap glass">
+    <div id="chart" class="chart"></div>
+    <div class="map-hint" id="map-hint">点击省份查看各市剑道馆分布</div>
+    <div class="map-legend">
+      <span class="legend-item"><i class="dot dot-dojo"></i>剑道馆</span>
+      <span class="legend-item"><i class="dot dot-glow"></i>道馆密集区</span>
+    </div>
+  </section>
+</main>
+
+<!-- 道馆详情 -->
+<div class="modal-mask" id="modal-mask" hidden>
+  <div class="modal glass-strong" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <div class="modal-kanji" id="m-kanji">剣</div>
+      <div>
+        <h2 id="m-name">道馆名称</h2>
+        <p class="m-loc" id="m-loc">省份 · 城市</p>
+      </div>
+    </div>
+    <div class="m-tags" id="m-tags"></div>
+    <div class="m-grid">
+      <div class="m-cell"><label>📍 地址</label><p id="m-address"></p><a id="m-map-link" target="_blank" rel="noopener">在高德地图中查看 →</a></div>
+      <div class="m-cell"><label>📞 联系方式</label><p id="m-phone"></p></div>
+      <div class="m-cell"><label>🕐 训练时间</label><p id="m-hours"></p></div>
+      <div class="m-cell"><label>💬 公众号 / 社交</label><p id="m-social"></p></div>
+    </div>
+    <div class="m-intro"><label>道场简介</label><p id="m-intro"></p></div>
+    <div class="m-foot">
+      <span class="m-source" id="m-source"></span>
+      <button class="btn-copy" id="m-copy">复制联系方式</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提交道馆 -->
+<div class="modal-mask" id="form-mask" hidden>
+  <div class="modal glass-strong" role="dialog" aria-modal="true">
+    <button class="modal-close" id="form-close" aria-label="关闭">×</button>
+    <h2 class="form-title">提交剑道馆信息</h2>
+    <p class="form-tip">信息保存在本地浏览器，方便个人收藏；官方入库请发邮件到 admin@kendoblog.com</p>
+    <form id="submit-form" class="submit-form">
+      <input name="name" placeholder="道馆名称 *" required>
+      <div class="form-row">
+        <input name="province" placeholder="省份（如：江苏）" required>
+        <input name="city" placeholder="城市（如：南京）" required>
+      </div>
+      <input name="address" placeholder="详细地址">
+      <input name="phone" placeholder="联系电话">
+      <input name="intro" placeholder="道馆简介（一句话）">
+      <button class="btn-primary" type="submit">保存到本地</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<footer class="footer">
+  <p>数据来源：公开网络信息整理（大众点评 / 高德地图 / 各道馆公众号），仅供参考，以道场实际信息为准。</p>
+  <p class="footer-brand"> kendoblog.com · 中国剑道地图 · 一剣一心 </p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
